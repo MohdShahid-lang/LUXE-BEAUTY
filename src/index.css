@@ -1,0 +1,237 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --admin-primary: #1A1A1D;
+  --admin-secondary: #FAFAFA;
+  --admin-accent: #D4A373; /* Beauty brand touch */
+  --admin-surface: #FFFFFF;
+  --admin-text: #2D3748;
+  --admin-text-light: #718096;
+  --admin-border: #E2E8F0;
+  --admin-success: #48BB78;
+  --admin-error: #F56565;
+
+  --sidebar-width: 250px;
+  --header-height: 70px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1);
+  --transition: all 0.3s ease;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: var(--admin-secondary);
+  color: var(--admin-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+ul {
+  list-style: none;
+}
+
+/* Layout */
+.admin-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.admin-sidebar {
+  width: var(--sidebar-width);
+  background-color: var(--admin-primary);
+  color: white;
+  position: fixed;
+  height: 100vh;
+  padding: 1.5rem 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-brand {
+  padding: 0 1.5rem 1.5rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+  margin-bottom: 1rem;
+}
+
+.sidebar-brand span {
+  color: var(--admin-accent);
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  padding: 0.75rem 1.5rem;
+  color: #A0AEC0;
+  transition: var(--transition);
+  gap: 0.75rem;
+}
+
+.nav-link:hover, .nav-link.active {
+  background-color: rgba(255,255,255,0.05);
+  color: white;
+  border-left: 3px solid var(--admin-accent);
+}
+
+.admin-main {
+  flex: 1;
+  margin-left: var(--sidebar-width);
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-header {
+  height: var(--header-height);
+  background-color: var(--admin-surface);
+  border-bottom: 1px solid var(--admin-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2rem;
+}
+
+.admin-content {
+  padding: 2rem;
+  flex: 1;
+  overflow-y: auto;
+}
+
+/* Generic Utilities */
+.card {
+  background: var(--admin-surface);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  padding: 1.5rem;
+  border: 1px solid var(--admin-border);
+}
+
+.grid-cols-4 {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+}
+
+.stat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.stat-title {
+  color: var(--admin-text-light);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.stat-value {
+  font-size: 2rem;
+  font-weight: 700;
+  color: var(--admin-text);
+}
+
+.admin-input {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--radius-md);
+  background: white;
+  color: var(--admin-text);
+  font: inherit;
+}
+
+.admin-input:focus {
+  outline: none;
+  border-color: var(--admin-accent);
+  box-shadow: 0 0 0 3px rgba(212, 163, 115, 0.16);
+}
+
+.admin-primary-btn,
+.admin-secondary-btn {
+  border: none;
+  border-radius: var(--radius-md);
+  padding: 0.8rem 1.1rem;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-primary-btn {
+  background: var(--admin-accent);
+  color: white;
+}
+
+.admin-secondary-btn {
+  background: #edf2f7;
+  color: var(--admin-text);
+}
+
+.admin-auth-layout {
+  min-height: 100vh;
+}
+
+.admin-auth-main,
+.admin-auth-content {
+  min-height: 100vh;
+}
+
+.admin-login-shell {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  background:
+    radial-gradient(circle at top left, rgba(212, 163, 115, 0.18), transparent 22%),
+    linear-gradient(135deg, #fafafa 0%, #f4ede5 100%);
+}
+
+.admin-login-card {
+  width: min(100%, 460px);
+  display: grid;
+  gap: 1.5rem;
+  padding: 2rem;
+}
+
+.admin-login-kicker {
+  color: var(--admin-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.admin-login-title {
+  font-size: 2rem;
+  line-height: 1.1;
+  margin-top: 0.25rem;
+}
+
+.admin-login-copy {
+  color: var(--admin-text-light);
+}
+
+.admin-login-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.admin-field {
+  display: grid;
+  gap: 0.4rem;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
