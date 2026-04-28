@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Plus, Edit, Trash2, Search, Image as ImageIcon } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 import { useAuth } from '../context/AuthContext';
 import { apiRequest } from '../lib/api';
+import { formatPriceInr } from '../utils/currency';
 
 const CATEGORY_OPTIONS = ['Skin Care', 'Hair Care', 'Makeup'];
 
@@ -16,6 +17,8 @@ function Products() {
   const [categories, setCategories] = useState([]);
   const [showForm, setShowForm] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
+  const [imageFile, setImageFile] = useState(null);
+  const fileInputRef = useRef(null);
   const [formData, setFormData] = useState({
     name: '',
     description: '',
@@ -82,6 +85,7 @@ function Products() {
 
   const resetForm = () => {
     setEditingProduct(null);
+    setImageFile(null);
     setFormData({
       name: '',
       description: '',
@@ -90,6 +94,10 @@ function Products() {
       imageUrl: '',
       categoryId: categories[0]?.id || ''
     });
+
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
   };
 
   const openCreateForm = () => {
@@ -107,6 +115,10 @@ function Products() {
       imageUrl: product.imageUrl || '',
       categoryId: product.categoryId
     });
+    setImageFile(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
     setShowForm(true);
   };
 
@@ -119,14 +131,17 @@ function Products() {
         return;
       }
 
-      const payload = {
-        name: formData.name,
-        description: formData.description,
-        price: Number(formData.price),
-        stock: Number(formData.stock),
-        imageUrl: formData.imageUrl,
-        categoryId: formData.categoryId
-      };
+      const payload = new FormData();
+      payload.append('name', formData.name);
+      payload.append('description', formData.description);
+      payload.append('price', String(Number(formData.price)));
+      payload.append('stock', String(Number(formData.stock)));
+      payload.append('imageUrl', formData.imageUrl);
+      payload.append('categoryId', formData.categoryId);
+
+      if (imageFile) {
+        payload.append('imageFile', imageFile);
+      }
 
       if (editingProduct) {
         await apiRequest(`/products/${editingProduct.id}`, {
@@ -166,19 +181,18 @@ function Products() {
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+    <div className="admin-page-stack">
+      <div className="admin-page-header">
         <h2 style={{ fontSize: '1.5rem', fontWeight: 600 }}>Products</h2>
-        <button onClick={openCreateForm} className="btn btn-primary" style={{ backgroundColor: 'var(--admin-accent)', color: 'white', border: 'none', padding: '0.75rem 1.5rem', borderRadius: 'var(--radius-md)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.5rem', fontWeight: 500 }}>
+        <button onClick={openCreateForm} className="admin-page-action-btn" type="button">
           <Plus size={18} /> Add Product
         </button>
       </div>
 
       {showForm && (
         <form onSubmit={handleSubmit} className="card" style={{ display: 'grid', gap: '1rem' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '1rem' }}>
+          <div className="admin-form-grid">
             <input className="admin-input" placeholder="Product name" value={formData.name} onChange={(event) => setFormData((current) => ({ ...current, name: event.target.value }))} required />
-            <input className="admin-input" placeholder="Image URL" value={formData.imageUrl} onChange={(event) => setFormData((current) => ({ ...current, imageUrl: event.target.value }))} />
             <input className="admin-input" type="number" min="0" step="0.01" placeholder="Price" value={formData.price} onChange={(event) => setFormData((current) => ({ ...current, price: event.target.value }))} required />
             <input className="admin-input" type="number" min="0" placeholder="Stock" value={formData.stock} onChange={(event) => setFormData((current) => ({ ...current, stock: event.target.value }))} required />
             <select className="admin-input" value={formData.categoryId} onChange={(event) => setFormData((current) => ({ ...current, categoryId: event.target.value }))}>
@@ -187,18 +201,46 @@ function Products() {
                 <option key={category.id} value={category.id}>{category.name}</option>
               ))}
             </select>
+            <label className="admin-field" style={{ gap: '0.6rem' }}>
+              <span>Add image by URL</span>
+              <input
+                className="admin-input"
+                placeholder="https://example.com/product-image.jpg"
+                value={formData.imageUrl}
+                onChange={(event) => setFormData((current) => ({ ...current, imageUrl: event.target.value }))}
+              />
+              <small style={{ color: 'var(--admin-text-light)', fontWeight: 400 }}>
+                Paste an online image link here if you do not want to upload a file.
+              </small>
+            </label>
+            <label className="admin-field" style={{ gap: '0.6rem' }}>
+              <span>Choose image file</span>
+              <input
+                ref={fileInputRef}
+                className="admin-input"
+                type="file"
+                accept="image/*"
+                onChange={(event) => {
+                  const nextFile = event.target.files?.[0] || null;
+                  setImageFile(nextFile);
+                }}
+              />
+              <small style={{ color: 'var(--admin-text-light)', fontWeight: 400 }}>
+                {imageFile ? `Selected: ${imageFile.name}` : 'Choose a local image from your laptop or phone. You can use this or the image URL field above.'}
+              </small>
+            </label>
           </div>
           <textarea className="admin-input" placeholder="Description" rows="4" value={formData.description} onChange={(event) => setFormData((current) => ({ ...current, description: event.target.value }))} required />
-          <div style={{ display: 'flex', gap: '0.75rem' }}>
+          <div className="admin-form-actions">
             <button className="admin-primary-btn" type="submit">{editingProduct ? 'Update Product' : 'Create Product'}</button>
             <button className="admin-secondary-btn" type="button" onClick={() => { setShowForm(false); resetForm(); }}>Cancel</button>
           </div>
         </form>
       )}
 
-      <div className="card" style={{ padding: 0 }}>
-        <div style={{ padding: '1.5rem', borderBottom: '1px solid var(--admin-border)', display: 'flex', gap: '1rem' }}>
-          <div style={{ position: 'relative', flexGrow: 1, maxWidth: '400px' }}>
+      <div className="card admin-table-card" style={{ padding: 0 }}>
+        <div className="admin-toolbar">
+          <div className="admin-search-wrap">
             <Search size={18} style={{ position: 'absolute', left: '1rem', top: '50%', transform: 'translateY(-50%)', color: 'var(--admin-text-light)' }} />
             <input 
               type="text" 
@@ -210,25 +252,25 @@ function Products() {
           </div>
         </div>
 
-        <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+        <table className="admin-table admin-products-table">
           <thead>
             <tr style={{ backgroundColor: '#F7FAFC', borderBottom: '1px solid var(--admin-border)', textAlign: 'left' }}>
-              <th style={{ padding: '1rem 1.5rem', color: 'var(--admin-text-light)', fontWeight: 500, fontSize: '0.875rem' }}>Product</th>
+              <th className="admin-products-col-product" style={{ padding: '1rem 1.5rem', color: 'var(--admin-text-light)', fontWeight: 500, fontSize: '0.875rem' }}>Product</th>
               <th style={{ padding: '1rem 1.5rem', color: 'var(--admin-text-light)', fontWeight: 500, fontSize: '0.875rem' }}>Category</th>
               <th style={{ padding: '1rem 1.5rem', color: 'var(--admin-text-light)', fontWeight: 500, fontSize: '0.875rem' }}>Price</th>
               <th style={{ padding: '1rem 1.5rem', color: 'var(--admin-text-light)', fontWeight: 500, fontSize: '0.875rem' }}>Stock</th>
-              <th style={{ padding: '1rem 1.5rem', color: 'var(--admin-text-light)', fontWeight: 500, fontSize: '0.875rem', textAlign: 'right' }}>Actions</th>
+              <th className="admin-products-col-actions" style={{ padding: '1rem 1.5rem', color: 'var(--admin-text-light)', fontWeight: 500, fontSize: '0.875rem', textAlign: 'right' }}>Actions</th>
             </tr>
           </thead>
           <tbody>
             {filteredProducts.map(product => (
               <tr key={product.id} style={{ borderBottom: '1px solid var(--admin-border)' }}>
-                <td style={{ padding: '1rem 1.5rem' }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                <td className="admin-products-col-product" style={{ padding: '1rem 1.5rem' }}>
+                  <div className="admin-product-main-cell" style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
                     <div style={{ width: '40px', height: '40px', backgroundColor: 'var(--admin-border)', borderRadius: 'var(--radius-md)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--admin-text-light)' }}>
                       <ImageIcon size={20} />
                     </div>
-                    <span style={{ fontWeight: 500 }}>{product.name}</span>
+                    <span className="admin-product-name" style={{ fontWeight: 500 }}>{product.name}</span>
                   </div>
                 </td>
                 <td style={{ padding: '1rem 1.5rem' }}>
@@ -236,14 +278,14 @@ function Products() {
                     {product.category?.name || 'Uncategorized'}
                   </span>
                 </td>
-                <td style={{ padding: '1rem 1.5rem', fontWeight: 500 }}>${product.price.toFixed(2)}</td>
+                <td style={{ padding: '1rem 1.5rem', fontWeight: 500 }}>{formatPriceInr(product.price)}</td>
                 <td style={{ padding: '1rem 1.5rem' }}>
                   <span style={{ color: product.stock > 50 ? 'var(--admin-success)' : 'var(--admin-error)', fontWeight: 500 }}>
                     {product.stock}
                   </span>
                 </td>
-                <td style={{ padding: '1rem 1.5rem', textAlign: 'right' }}>
-                  <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
+                <td className="admin-products-col-actions" style={{ padding: '1rem 1.5rem', textAlign: 'right' }}>
+                  <div className="admin-product-actions" style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
                     <button onClick={() => openEditForm(product)} style={{ background: 'transparent', border: 'none', color: '#3182CE', cursor: 'pointer', display: 'flex', alignItems: 'center', padding: '0.5rem', borderRadius: 'var(--radius-md)' }}>
                       <Edit size={18} />
                     </button>

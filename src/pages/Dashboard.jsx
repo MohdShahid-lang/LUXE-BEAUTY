@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
-import { Users, ShoppingBag, FolderTree, DollarSign } from 'lucide-react';
+import { Users, ShoppingBag, FolderTree, IndianRupee } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import toast from 'react-hot-toast';
 
 import { useAuth } from '../context/AuthContext';
 import { apiRequest } from '../lib/api';
+import { formatPriceInr } from '../utils/currency';
 
 function Dashboard() {
   const { token } = useAuth();
@@ -47,10 +48,10 @@ function Dashboard() {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
             <div>
               <div className="stat-title">Total Revenue</div>
-              <div className="stat-value">${stats.sales.toFixed(2)}</div>
+              <div className="stat-value">{formatPriceInr(stats.sales)}</div>
             </div>
             <div style={{ padding: '10px', backgroundColor: '#FEFAE0', color: '#D4A373', borderRadius: '8px' }}>
-              <DollarSign size={24} />
+              <IndianRupee size={24} />
             </div>
           </div>
           <div style={{ fontSize: '0.875rem', color: '#718096', marginTop: '0.5rem' }}>Live sales from all orders</div>

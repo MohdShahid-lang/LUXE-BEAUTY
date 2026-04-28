@@ -16,7 +16,8 @@ const buildHeaders = (token, hasJsonBody = false) => {
 
 const apiRequest = async (path, options = {}) => {
   const { token, body, headers = {}, ...restOptions } = options;
-  const hasJsonBody = body !== undefined;
+  const isFormData = body instanceof FormData;
+  const hasJsonBody = body !== undefined && !isFormData;
 
   const response = await fetch(`${API_BASE_URL}${path}`, {
     ...restOptions,
@@ -24,7 +25,7 @@ const apiRequest = async (path, options = {}) => {
       ...buildHeaders(token, hasJsonBody),
       ...headers
     },
-    body: hasJsonBody ? JSON.stringify(body) : undefined
+    body: body === undefined ? undefined : isFormData ? body : JSON.stringify(body)
   });
 
   const data = await response.json().catch(() => ({}));

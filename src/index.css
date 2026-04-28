@@ -31,6 +31,7 @@ body {
   background-color: var(--admin-secondary);
   color: var(--admin-text);
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
 a {
@@ -57,6 +58,7 @@ ul {
   padding: 1.5rem 0;
   display: flex;
   flex-direction: column;
+  z-index: 20;
 }
 
 .sidebar-brand {
@@ -108,6 +110,7 @@ ul {
   padding: 2rem;
   flex: 1;
   overflow-y: auto;
+  min-width: 0;
 }
 
 /* Generic Utilities */
@@ -121,7 +124,7 @@ ul {
 
 .grid-cols-4 {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 1.5rem;
 }
 
@@ -234,4 +237,218 @@ ul {
   gap: 0.4rem;
   font-size: 0.95rem;
   font-weight: 500;
+}
+
+.admin-page-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+.admin-page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.admin-page-action-btn {
+  background-color: var(--admin-accent);
+  color: white;
+  border: none;
+  padding: 0.75rem 1.5rem;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font: inherit;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.admin-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.admin-form-actions,
+.admin-toolbar {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.admin-toolbar {
+  padding: 1.5rem;
+  border-bottom: 1px solid var(--admin-border);
+}
+
+.admin-search-wrap {
+  position: relative;
+  flex: 1 1 260px;
+  max-width: 400px;
+}
+
+.admin-table-card {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.admin-table th,
+.admin-table td {
+  white-space: nowrap;
+}
+
+.admin-products-table {
+  table-layout: fixed;
+}
+
+.admin-products-col-product {
+  width: 48%;
+}
+
+.admin-products-col-actions {
+  width: 120px;
+}
+
+.admin-product-main-cell {
+  min-width: 0;
+}
+
+.admin-product-name {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.admin-product-actions {
+  flex-wrap: nowrap;
+}
+
+@media (max-width: 1200px) {
+  .grid-cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  :root {
+    --header-height: auto;
+  }
+
+  .admin-layout {
+    display: block;
+  }
+
+  .admin-sidebar {
+    position: sticky;
+    top: 0;
+    width: 100%;
+    height: auto;
+    padding: 0.75rem 1rem;
+  }
+
+  .sidebar-brand {
+    padding: 0 0 0.75rem;
+    margin-bottom: 0.75rem;
+    font-size: 1rem;
+  }
+
+  .admin-sidebar nav {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+    margin-top: 0 !important;
+  }
+
+  .nav-link {
+    flex: 0 0 auto;
+    border-radius: var(--radius-md);
+    padding: 0.65rem 0.85rem;
+    border-left: 0;
+  }
+
+  .nav-link:hover,
+  .nav-link.active {
+    border-left: 0;
+    background-color: rgba(255,255,255,0.1);
+  }
+
+  .admin-sidebar > div:last-child {
+    padding: 0.75rem 0 0 !important;
+  }
+
+  .admin-main {
+    margin-left: 0;
+  }
+
+  .admin-header {
+    min-height: 64px;
+    padding: 1rem;
+  }
+
+  .admin-content {
+    padding: 1rem;
+  }
+
+  .admin-page-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .admin-page-header .admin-primary-btn,
+  .admin-page-header .btn,
+  .admin-page-action-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .admin-form-grid,
+  .grid-cols-4 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .card {
+    padding: 1rem;
+  }
+
+  .admin-content {
+    padding: 0.75rem;
+  }
+
+  .admin-header h2 {
+    font-size: 1rem !important;
+  }
+
+  .stat-value {
+    font-size: 1.65rem;
+  }
+
+  .admin-login-shell {
+    padding: 1rem;
+  }
+
+  .admin-login-card {
+    padding: 1.25rem;
+  }
+
+  .admin-login-title {
+    font-size: 1.6rem;
+  }
+
+  .admin-table th,
+  .admin-table td {
+    padding: 0.8rem !important;
+  }
 }

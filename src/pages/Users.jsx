@@ -67,12 +67,12 @@ function Users() {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       className="dashboard-stats"
-      style={{ display: 'block', padding: '1rem', background: '#fff', borderRadius: '12px' }}
+      style={{ display: 'block', padding: '1rem', background: '#fff', borderRadius: '12px', overflowX: 'auto' }}
     >
       <h2 style={{ marginBottom: '1.5rem', fontSize: '1.5rem', fontWeight: 600 }}>User Management</h2>
       {error && <p style={{ color: 'red' }}>{error}</p>}
       {loading ? <p>Loading users...</p> : (
-        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
+        <table className="admin-table" style={{ textAlign: 'left' }}>
           <thead>
             <tr style={{ borderBottom: '2px solid #eee' }}>
               <th style={{ padding: '1rem' }}>User ID</th>

@@ -12,15 +12,16 @@ import { useAuth } from './context/AuthContext';
 
 function AppShell() {
   const location = useLocation();
-  const { user } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const isLoginPage = location.pathname === '/login';
+  const showAdminShell = !isLoginPage && isAuthenticated;
 
   return (
-    <div className={isLoginPage ? 'admin-auth-layout' : 'admin-layout'}>
+    <div className={showAdminShell ? 'admin-layout' : 'admin-auth-layout'}>
         <Toaster position="top-right" />
-        {!isLoginPage && <Sidebar />}
-        <div className={isLoginPage ? 'admin-auth-main' : 'admin-main'}>
-          {!isLoginPage && (
+        {showAdminShell && <Sidebar />}
+        <div className={showAdminShell ? 'admin-main' : 'admin-auth-main'}>
+          {showAdminShell && (
             <header className="admin-header">
               <h2 style={{ fontSize: '1.25rem', fontWeight: 600 }}>Dashboard Analytics</h2>
               <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
@@ -31,7 +32,7 @@ function AppShell() {
             </header>
           )}
 
-          <main className={isLoginPage ? 'admin-auth-content' : 'admin-content'}>
+          <main className={showAdminShell ? 'admin-content' : 'admin-auth-content'}>
             <Routes>
               <Route path="/login" element={<PublicOnlyRoute><Login /></PublicOnlyRoute>} />
               <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />

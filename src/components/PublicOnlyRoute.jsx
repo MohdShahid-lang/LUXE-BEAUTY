@@ -3,7 +3,11 @@ import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 function PublicOnlyRoute({ children }) {
-  const { isAuthenticated } = useAuth();
+  const { checkingAuth, isAuthenticated } = useAuth();
+
+  if (checkingAuth) {
+    return null;
+  }
 
   if (isAuthenticated) {
     return <Navigate to="/" replace />;
